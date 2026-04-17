@@ -8,9 +8,11 @@
         :root {
             --bg-color: #0f0f13;
             --card-bg: #1a1a24;
+            --card-bg-alt: #222230;
             --accent: #00ffcc;
             --text-main: #ffffff;
             --text-dim: #888899;
+            --danger: #ff4444;
         }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -24,6 +26,7 @@
             margin: 0;
             padding: 20px;
             box-sizing: border-box;
+            user-select: none; /* Prevents text highlighting when mapping mouse buttons */
         }
         h1 {
             color: var(--accent);
@@ -41,7 +44,25 @@
             box-shadow: 0 8px 32px rgba(0,0,0,0.5);
             text-align: center;
             width: 100%;
-            max-width: 400px;
+            max-width: 480px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { left: -50%; }
+            100% { left: 150%; }
         }
         
         button {
@@ -57,6 +78,7 @@
             width: 100%;
             margin-bottom: 15px;
             text-transform: uppercase;
+            letter-spacing: 1px;
         }
         
         button:hover {
@@ -71,32 +93,166 @@
             cursor: not-allowed;
             box-shadow: none;
         }
-        button:disabled:hover { background-color: transparent; }
+        button:disabled:hover { background-color: transparent; color: #555; }
 
         #status {
             margin-top: 20px;
             font-size: 14px;
             color: #ffaa00;
             font-weight: bold;
-            padding: 10px;
+            padding: 12px;
             background: rgba(0,0,0,0.3);
             border-radius: 6px;
             line-height: 1.4;
+            transition: color 0.3s ease;
         }
 
-        /* Hide the profile buttons until connected */
-        #profile-section {
+        /* --- TABS SYSTEM --- */
+        #dashboard {
             display: none;
             margin-top: 20px;
             border-top: 1px solid #333;
             padding-top: 20px;
+            animation: fadeIn 0.5s ease;
         }
 
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            margin-bottom: 0;
+            padding: 10px;
+            font-size: 14px;
+            border-color: #444;
+            color: #888;
+        }
+
+        .tab-btn.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(0, 255, 204, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+            text-align: left;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- LOADOUTS & KEYBINDING --- */
         .profileBtn {
             font-size: 14px;
             padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: left;
+        }
+        .profile-desc {
+            font-size: 10px;
+            opacity: 0.7;
+            text-transform: none;
+        }
+
+        .add-loadout-btn {
+            border-style: dashed;
+            color: #888;
+            border-color: #555;
+        }
+        .add-loadout-btn:hover {
+            background: transparent;
+            color: var(--text-main);
+            border-color: var(--text-main);
+            box-shadow: none;
+        }
+
+        /* The New Keybind Buttons */
+        .keybind-btn {
+            width: 100%;
+            padding: 8px;
+            background: var(--bg-color);
+            color: white;
+            border: 1px solid #444;
+            border-radius: 4px;
+            margin-top: 4px;
+            margin-bottom: 0;
+            font-size: 12px;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+        .keybind-btn:hover {
+            background: #222;
+            color: white;
+            box-shadow: none;
+        }
+        .keybind-btn.listening {
+            background: var(--accent);
+            color: var(--bg-color);
+            border-color: var(--accent);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 255, 204, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 255, 204, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 255, 204, 0); }
+        }
+
+        .bind-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        .bind-grid.four-col {
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+        }
+
+        /* --- CALIBRATION --- */
+        .calib-box {
+            background: var(--card-bg-alt);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
         }
         
+        .calib-box h4 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        .calib-desc {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-bottom: 15px;
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .value-display {
+            float: right;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
         code {
             background: #000;
             padding: 2px 5px;
@@ -111,109 +267,328 @@
         <h1>Command Center</h1>
         <p>Tactical Hardware Interface</p>
 
-        <button id="connectBtn">Connect to Gun</button>
+        <button id="connectBtn">Connect to Gun via Bluetooth</button>
+        
         <div id="status">Status: Disconnected</div>
 
-        <div id="profile-section">
-            <h3 style="margin-bottom: 15px; color: white;">Select Loadout</h3>
-            <button class="profileBtn" data-profile="1">1: Console (Gamepad)</button>
-            <button class="profileBtn" data-profile="2">2: Tactical (Standard PC)</button>
-            <button class="profileBtn" data-profile="3">3: God-Mode (Shift-Drive)</button>
+        <!-- This whole dashboard appears after connecting -->
+        <div id="dashboard">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('loadouts')">Loadouts</button>
+                <button class="tab-btn" onclick="switchTab('calibration')">Tuning</button>
+            </div>
+
+            <!-- TAB 1: LOADOUTS -->
+            <div id="tab-loadouts" class="tab-content active">
+                <div id="loadout-list">
+                    <button class="profileBtn" data-profile="1">
+                        <span>1: Console</span>
+                        <span class="profile-desc">Gamepad Aim Assist</span>
+                    </button>
+                    <button class="profileBtn" data-profile="2">
+                        <span>2: Tactical</span>
+                        <span class="profile-desc">Standard PC Mouse</span>
+                    </button>
+                    <button class="profileBtn" data-profile="3">
+                        <span>3: God-Mode</span>
+                        <span class="profile-desc">Shift-Drive VR</span>
+                    </button>
+                </div>
+                
+                <button class="add-loadout-btn" id="addLoadoutBtn">+ Create Custom Loadout</button>
+                
+                <div id="custom-loadout-form" style="display: none; margin-top: 15px; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; border: 1px solid #333;">
+                    <input type="text" id="customLoadoutName" placeholder="Loadout Name (e.g. Sniper)..." style="width: calc(100% - 22px); padding: 10px; margin-bottom: 15px; border-radius: 6px; border: 1px solid var(--accent); background: var(--bg-color); color: white; font-family: inherit;">
+                    
+                    <label style="font-size: 11px; color: var(--accent); font-weight: bold; display: block; margin-bottom: 5px;">CORE BUTTONS</label>
+                    <div class="bind-grid">
+                        <div>
+                            <label style="font-size: 11px; color: var(--text-dim);">Trigger</label>
+                            <button class="keybind-btn" id="bindTrig" data-val="mouse_left">Left Click</button>
+                        </div>
+                        <div>
+                            <label style="font-size: 11px; color: var(--text-dim);">Secondary</label>
+                            <button class="keybind-btn" id="bindSec" data-val="mouse_right">Right Click</button>
+                        </div>
+                        <div>
+                            <label style="font-size: 11px; color: var(--text-dim);">Wheel</label>
+                            <button class="keybind-btn" id="bindWheel" data-val="mouse_mid">Wheel Click</button>
+                        </div>
+                    </div>
+
+                    <label style="font-size: 11px; color: var(--accent); font-weight: bold; display: block; margin-bottom: 5px;">THUMB CLUSTER</label>
+                    <div class="bind-grid four-col">
+                        <div>
+                            <label style="font-size: 11px; color: var(--text-dim);">Top</label>
+                            <button class="keybind-btn" id="bindTop" data-val="r">R</button>
+                        </div>
+                        <div>
+                            <label style="font-size: 11px; color: var(--text-dim);">Front</label>
+                            <button class="keybind-btn" id="bindFront" data-val="shift">Shift</button>
+                        </div>
+                        <div>
+                            <label style="font-size: 11px; color: var(--text-dim);">Mid</label>
+                            <button class="keybind-btn" id="bindMid" data-val="q">Q</button>
+                        </div>
+                        <div>
+                            <label style="font-size: 11px; color: var(--text-dim);">Rear</label>
+                            <button class="keybind-btn" id="bindRear" data-val="g">G</button>
+                        </div>
+                    </div>
+
+                    <button id="saveCustomLoadoutBtn" style="padding: 10px; font-size: 14px; margin-top: 10px; margin-bottom: 0;">Save & Push to Gun</button>
+                </div>
+            </div>
+
+            <!-- TAB 2: CALIBRATION / TUNING -->
+            <div id="tab-calibration" class="tab-content">
+                <div class="calib-box">
+                    <h4>Gyroscope Zeroing</h4>
+                    <div class="calib-desc">Place the gun perfectly flat. Do not touch it.</div>
+                    <button id="calibrateGyroBtn" style="padding: 10px; font-size: 14px;">Run Calibration</button>
+                </div>
+
+                <div class="calib-box">
+                    <h4>Anti-Recoil Assist</h4>
+                    <div class="calib-desc">Automatically pulls the crosshair down while firing to counteract weapon recoil. (0 = Off)</div>
+                    <label style="font-size: 12px; font-weight: bold;">Recoil Pull Strength: <span id="recoilValue" class="value-display">0</span></label>
+                    <input type="range" id="recoilSlider" min="0" max="50" value="0">
+                    <button id="saveRecoilBtn" style="padding: 10px; font-size: 14px; margin-bottom: 0;">Update Recoil</button>
+                </div>
+
+                <div class="calib-box">
+                    <h4>Look Sensitivity</h4>
+                    <div class="calib-desc">Adjust how fast the crosshair moves when tilted.</div>
+                    <label style="font-size: 12px; font-weight: bold;">Current Speed: <span id="sensValue" class="value-display">10</span></label>
+                    <input type="range" id="sensSlider" min="1" max="30" value="10">
+                    <button id="saveSensBtn" style="padding: 10px; font-size: 14px; margin-bottom: 0;">Update Sensitivity</button>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
-        // These MUST match the UUIDs exactly from your ESP32 Arduino code
         const serviceUuid = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
         const characteristicUuid = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
         
         let gunCharacteristic = null;
+        let customProfileCount = 3; 
 
         const connectBtn = document.getElementById('connectBtn');
         const statusText = document.getElementById('status');
-        const profileSection = document.getElementById('profile-section');
-        const profileBtns = document.querySelectorAll('.profileBtn');
+        const dashboard = document.getElementById('dashboard');
+        
+        // Calibration Elements
+        const sensSlider = document.getElementById('sensSlider');
+        const sensValue = document.getElementById('sensValue');
+        const saveSensBtn = document.getElementById('saveSensBtn');
+        
+        const recoilSlider = document.getElementById('recoilSlider');
+        const recoilValue = document.getElementById('recoilValue');
+        const saveRecoilBtn = document.getElementById('saveRecoilBtn');
+        
+        const calibrateGyroBtn = document.getElementById('calibrateGyroBtn');
+        const addLoadoutBtn = document.getElementById('addLoadoutBtn');
+        const loadoutList = document.getElementById('loadout-list');
+        
+        const customLoadoutForm = document.getElementById('custom-loadout-form');
+        const customLoadoutName = document.getElementById('customLoadoutName');
+        const saveCustomLoadoutBtn = document.getElementById('saveCustomLoadoutBtn');
 
-        // Check if Web Bluetooth is supported by the browser
         if (!navigator.bluetooth) {
-            statusText.innerText = "Error: Web Bluetooth is not supported in this browser. Please use Google Chrome or Edge.";
-            statusText.style.color = "#ff4444";
             connectBtn.disabled = true;
+            connectBtn.innerText = "Bluetooth Not Supported";
         }
 
-        // Step 1: Connect to the ESP32
+        window.switchTab = function(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        sensSlider.addEventListener('input', (e) => { sensValue.innerText = e.target.value; });
+        recoilSlider.addEventListener('input', (e) => { recoilValue.innerText = e.target.value; });
+
+        async function sendCommandToGun(commandString, successMessage) {
+            if (!gunCharacteristic) return;
+            try {
+                const encoder = new TextEncoder();
+                await gunCharacteristic.writeValue(encoder.encode(commandString));
+                statusText.innerText = `Status: ${successMessage}`;
+                statusText.style.color = "var(--accent)";
+            } catch (error) {
+                console.error(error);
+                statusText.innerText = "Status: Failed to send data to hardware.";
+                statusText.style.color = "var(--danger)";
+            }
+        }
+
+        // --- THE KEY CATCHER LOGIC ---
+        let activeKeybindBtn = null;
+
+        function handleKeybindInput(e) {
+            if (!activeKeybindBtn) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            let displayVal = "";
+            let sendVal = "";
+
+            if (e.type === 'mousedown') {
+                if (e.button === 0) { displayVal = "Left Click"; sendVal = "mouse_left"; }
+                else if (e.button === 1) { displayVal = "Wheel Click"; sendVal = "mouse_mid"; }
+                else if (e.button === 2) { displayVal = "Right Click"; sendVal = "mouse_right"; }
+                else { displayVal = `Mouse ${e.button}`; sendVal = `mouse_${e.button}`; }
+            } else if (e.type === 'keydown') {
+                displayVal = e.key.toUpperCase();
+                // Special mapping for common gaming keys
+                if (e.code === 'Space') { displayVal = "Spacebar"; sendVal = "space"; }
+                else if (e.key === 'Shift') { displayVal = "Shift"; sendVal = "shift"; }
+                else if (e.key === 'Control') { displayVal = "Ctrl"; sendVal = "ctrl"; }
+                else if (e.key === 'Alt') { displayVal = "Alt"; sendVal = "alt"; }
+                else { sendVal = e.key.toLowerCase(); }
+            }
+
+            activeKeybindBtn.innerText = displayVal;
+            activeKeybindBtn.setAttribute('data-val', sendVal);
+            activeKeybindBtn.classList.remove('listening');
+            
+            // Clean up listeners
+            document.removeEventListener('keydown', handleKeybindInput);
+            document.removeEventListener('mousedown', handleKeybindInput);
+            document.removeEventListener('contextmenu', preventMenu);
+            activeKeybindBtn = null;
+        }
+
+        function preventMenu(e) { e.preventDefault(); }
+
+        document.querySelectorAll('.keybind-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if (activeKeybindBtn) activeKeybindBtn.classList.remove('listening');
+                
+                activeKeybindBtn = btn;
+                btn.innerText = "Press Key...";
+                btn.classList.add('listening');
+                
+                // Listen to the whole document for the next input
+                document.addEventListener('keydown', handleKeybindInput);
+                document.addEventListener('mousedown', handleKeybindInput);
+                document.addEventListener('contextmenu', preventMenu); // Prevent right-click menu
+            });
+        });
+
+        // --- HARDWARE TUNING ACTIONS ---
+        calibrateGyroBtn.addEventListener('click', () => {
+            sendCommandToGun("C", "Gyroscope successfully zeroed!");
+            calibrateGyroBtn.innerText = "Calibrating...";
+            calibrateGyroBtn.disabled = true;
+            setTimeout(() => {
+                calibrateGyroBtn.innerText = "Run Calibration";
+                calibrateGyroBtn.disabled = false;
+            }, 2000);
+        });
+
+        saveSensBtn.addEventListener('click', () => {
+            sendCommandToGun("S" + sensSlider.value, `Sensitivity locked to ${sensSlider.value}!`);
+        });
+
+        saveRecoilBtn.addEventListener('click', () => {
+            // Sends an 'A' prefix for Anti-Recoil (e.g., 'A15')
+            sendCommandToGun("A" + recoilSlider.value, `Anti-Recoil updated to ${recoilSlider.value}!`);
+        });
+
+        // --- CUSTOM LOADOUT SAVE ---
+        addLoadoutBtn.addEventListener('click', () => {
+            customLoadoutForm.style.display = customLoadoutForm.style.display === 'none' ? 'block' : 'none';
+            if (customLoadoutForm.style.display === 'block') customLoadoutName.focus();
+        });
+
+        saveCustomLoadoutBtn.addEventListener('click', () => {
+            const name = customLoadoutName.value.trim();
+            
+            // Gather all 7 custom keys from the data-val attributes
+            const tKey = document.getElementById('bindTrig').getAttribute('data-val');
+            const sKey = document.getElementById('bindSec').getAttribute('data-val');
+            const wKey = document.getElementById('bindWheel').getAttribute('data-val');
+            const topK = document.getElementById('bindTop').getAttribute('data-val');
+            const frontK = document.getElementById('bindFront').getAttribute('data-val');
+            const midK = document.getElementById('bindMid').getAttribute('data-val');
+            const rearK = document.getElementById('bindRear').getAttribute('data-val');
+
+            if (name) {
+                customProfileCount++;
+                const newId = customProfileCount;
+                
+                // Master Mapping Packet Format: "M:trig,sec,wheel,top,front,mid,rear"
+                const mappingData = `M:${tKey},${sKey},${wKey},${topK},${frontK},${midK},${rearK}`;
+                
+                const newBtn = document.createElement('button');
+                newBtn.className = 'profileBtn';
+                newBtn.setAttribute('data-profile', newId);
+                newBtn.innerHTML = `
+                    <span>${newId}: ${name}</span>
+                    <span class="profile-desc">Custom Hardware Map</span>
+                `;
+                
+                newBtn.addEventListener('click', () => {
+                    sendCommandToGun(mappingData, `Custom Map '${name}' LOCKED IN! Gun is rebooting...`);
+                    document.querySelectorAll('.profileBtn').forEach(b => b.disabled = true);
+                });
+
+                loadoutList.appendChild(newBtn);
+                statusText.innerText = `Status: Custom Loadout '${name}' created locally.`;
+                statusText.style.color = "var(--accent)";
+                
+                customLoadoutName.value = '';
+                customLoadoutForm.style.display = 'none';
+            }
+        });
+
+        document.querySelectorAll('.profileBtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const profileNumber = btn.getAttribute('data-profile');
+                sendCommandToGun("P" + profileNumber, `Profile ${profileNumber} LOCKED IN! Gun rebooting...`);
+                document.querySelectorAll('.profileBtn').forEach(b => b.disabled = true);
+            });
+        });
+
+        // --- BLUETOOTH CONNECTION ---
         connectBtn.addEventListener('click', async () => {
             try {
                 statusText.innerText = "Status: Scanning for hardware...";
+                statusText.style.color = "#ffaa00";
                 
-                // Ask Chrome to pop up the Bluetooth pairing menu
                 const device = await navigator.bluetooth.requestDevice({
                     filters: [{ name: 'Bassel Gun Config' }],
                     optionalServices: [serviceUuid]
                 });
 
                 statusText.innerText = "Status: Connecting to " + device.name + "...";
-                
-                // Connect to the hardware
                 const server = await device.gatt.connect();
                 const service = await server.getPrimaryService(serviceUuid);
                 gunCharacteristic = await service.getCharacteristic(characteristicUuid);
 
-                statusText.innerText = "Status: CONNECTED - Awaiting Orders";
-                statusText.style.color = "#00ffcc";
+                statusText.innerText = "Status: CONNECTED";
+                statusText.style.color = "var(--accent)";
                 
-                // Show the profile buttons and hide the connect button
                 connectBtn.style.display = "none";
-                profileSection.style.display = "block";
+                dashboard.style.display = "block";
 
-                // Listen for physical disconnects
                 device.addEventListener('gattserverdisconnected', () => {
-                    statusText.innerText = "Status: Hardware Disconnected. Gun Rebooting...";
-                    statusText.style.color = "#ff4444";
-                    profileSection.style.display = "none";
+                    statusText.innerText = "Status: Gun Disconnected/Rebooting...";
+                    statusText.style.color = "var(--danger)";
+                    dashboard.style.display = "none";
                     connectBtn.style.display = "block";
                 });
-
             } catch (error) {
-                console.error(error);
-                
-                // Specifically catch the iframe/permissions error from the preview window
                 if (error.name === 'SecurityError') {
-                    statusText.innerHTML = "<b>Security Blocked:</b> Bluetooth is disabled in this preview window.<br><br><b>How to fix:</b> Save this code as an <code>index.html</code> file on your computer and open it directly in Chrome.";
+                    statusText.innerHTML = "<b>Security Blocked:</b> Bluetooth disabled in preview.<br><br>Open this file directly in Chrome to use Bluetooth.";
                 } else {
-                    statusText.innerText = "Status: Connection Cancelled or Failed. (" + error.message + ")";
+                    statusText.innerText = "Status: Connection Failed.";
                 }
-                statusText.style.color = "#ff4444";
+                statusText.style.color = "var(--danger)";
             }
-        });
-
-        // Step 2: Send the chosen profile to the ESP32
-        profileBtns.forEach(btn => {
-            btn.addEventListener('click', async () => {
-                if (!gunCharacteristic) return;
-                
-                const profileNumber = btn.getAttribute('data-profile');
-                statusText.innerText = "Status: Saving Profile " + profileNumber + " to memory...";
-                
-                try {
-                    // Convert the number (1, 2, or 3) into a digital byte string
-                    const encoder = new TextEncoder();
-                    const data = encoder.encode(profileNumber);
-                    
-                    // Fire the data over Bluetooth into the ESP32's mailbox
-                    await gunCharacteristic.writeValue(data);
-                    
-                    statusText.innerText = "Status: Profile " + profileNumber + " LOCKED IN! Gun is rebooting...";
-                    
-                    // Disable buttons so you don't spam it while the gun reboots
-                    profileBtns.forEach(b => b.disabled = true);
-                    
-                } catch (error) {
-                    console.error(error);
-                    statusText.innerText = "Status: Failed to send data.";
-                    statusText.style.color = "#ff4444";
-                }
-            });
         });
     </script>
 </body>
